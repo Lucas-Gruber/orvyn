@@ -1,6 +1,6 @@
 # API v1
 
-All routes use /api/v1. Responses are JSON unless a download is documented. The [MCP endpoint](MCP.md) uses bearer tokens. Browser authentication uses the orvyn_session cookie. Mutating browser routes require Origin equal to ORVYN_ORIGIN and JSON unless a multipart upload is documented. Errors include a message and HTTP status. OpenAPI generation is not implemented yet.
+API routes use /api/v1 except for OAuth discovery under /.well-known/. The [MCP endpoint](MCP.md) accepts manual and OAuth bearer tokens. OAuth registration uses JSON, authorization redirects to Orvyn, and token exchange and revocation accept form-encoded requests. Browser authentication uses the orvyn_session cookie. Mutating browser routes require Origin equal to ORVYN_ORIGIN and JSON unless a multipart upload is documented. Errors include a message and HTTP status. OpenAPI generation is not implemented yet.
 
 | Method | Route             | Body / result                                                    |
 | ------ | ----------------- | ---------------------------------------------------------------- |

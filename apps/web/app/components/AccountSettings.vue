@@ -47,7 +47,13 @@ async function revoke(s: any) {
 const integrations = ref<{
   enabled: boolean;
   endpoint: string;
-  tokens: { id: string; name: string; writable: boolean; expires_at: string }[];
+  tokens: {
+    oauth: boolean;
+    id: string;
+    name: string;
+    writable: boolean;
+    expires_at: string;
+  }[];
 }>();
 const tokenName = ref(""),
   writable = ref(false),
@@ -171,6 +177,36 @@ async function saveProfile() {
       class="settings-card"
     >
       <h2>MCP integrations</h2>
+      <template v-if="integrations.enabled">
+        <h3>Connect ChatGPT with OAuth</h3>
+        <ol class="mcp-steps">
+          <li>
+            In ChatGPT, open Settings → Apps and add a custom MCP server. Enable
+            developer mode if needed.
+          </li>
+          <li>
+            Enter Orvyn as the name and paste this server URL.
+            <input
+              readonly
+              aria-label="MCP server URL"
+              :value="integrations.endpoint"
+              @focus="($event.target as HTMLInputElement).select()"
+            />
+          </li>
+          <li>
+            Choose OAuth and dynamic client registration if prompted. Leave
+            client ID and secret empty.
+          </li>
+          <li>
+            Connect, sign in to Orvyn and review the permissions. Read-only
+            access is the default. Try asking ChatGPT to list your spaces.
+          </li>
+        </ol>
+        <p>
+          OAuth connections expire after 30 days. You can revoke them below.
+        </p>
+        <h3>Manual bearer tokens</h3>
+      </template>
       <form v-if="integrations.enabled" @submit.prevent="issueToken">
         <p>Streamable HTTP · {{ integrations.endpoint }}</p>
         <p>
@@ -207,7 +243,7 @@ async function saveProfile() {
             {{ new Date(token.expires_at).toLocaleDateString() }}
           </div>
           <button :disabled="busy" @click="revokeToken(token.id)">
-            Revoke token
+            {{ token.oauth ? "Revoke connection" : "Revoke token" }}
           </button>
         </li>
       </ul>
@@ -261,6 +297,18 @@ async function saveProfile() {
   </section>
 </template>
 <style scoped>
+.mcp-steps {
+  padding-left: 1.4rem;
+  line-height: 1.5;
+}
+.mcp-steps li {
+  margin-bottom: 0.65rem;
+}
+.mcp-steps input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+}
 .settings-card {
   border: 1px solid var(--line);
   padding: 1.5rem;

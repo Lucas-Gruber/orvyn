@@ -23,7 +23,7 @@ import { PagesController as Pages } from "./pages.module.js";
 import { DatabasesController as Databases } from "./databases.module.js";
 import { SpacesController as Spaces } from "./spaces.module.js";
 
-const enabled = () => process.env.ORVYN_MCP_ENABLED === "true";
+import { enabled, resource, McpOAuthController } from "./mcp-oauth.js";
 const id = z.uuid(),
   version = z.number().int().positive(),
   title = z.string().min(1).max(300);
@@ -178,13 +178,13 @@ class McpController {
     const uid = await user(req);
     const tokens = (
       await db.query(
-        "SELECT id,name,writable,expires_at FROM mcp_tokens WHERE user_id=$1 AND expires_at>now() ORDER BY expires_at DESC",
+        "SELECT id,name,writable,expires_at,client_id IS NOT NULL AS oauth FROM mcp_tokens WHERE user_id=$1 AND expires_at>now() ORDER BY expires_at DESC",
         [uid],
       )
     ).rows;
     return {
       enabled: enabled(),
-      endpoint: runtimeOrigin(process.env) + "/api/v1/mcp",
+      endpoint: resource(),
       tokens,
     };
   }
@@ -241,12 +241,15 @@ class McpController {
       token &&
       (
         await db.query(
-          "SELECT id,user_id,writable FROM mcp_tokens WHERE token_hash=$1 AND expires_at>now()",
-          [hash(token)],
+          "SELECT id,user_id,writable FROM mcp_tokens WHERE token_hash=$1 AND expires_at>now() AND (client_id IS NULL OR (resource=$2 AND access_expires_at>now()))",
+          [hash(token), resource()],
         )
       ).rows[0];
     if (!grant) {
-      res.setHeader("WWW-Authenticate", "Bearer");
+      res.setHeader(
+        "WWW-Authenticate",
+        `Bearer resource_metadata="${runtimeOrigin(process.env)}/.well-known/oauth-protected-resource/api/v1/mcp", scope="mcp:read mcp:write"`,
+      );
       return fail(401, "Valid MCP token required");
     }
     const server = createServer(grant.user_id, grant.id, grant.writable);
@@ -259,5 +262,5 @@ class McpController {
     await transport.handleRequest(req, res, req.body);
   }
 }
-@Module({ controllers: [McpController] })
+@Module({ controllers: [McpController, McpOAuthController] })
 export class McpModule {}

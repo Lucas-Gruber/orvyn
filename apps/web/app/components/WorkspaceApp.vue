@@ -1162,7 +1162,27 @@ watch(notice, (value) => {
   clearTimeout(noticeTimer);
   if (value) noticeTimer = setTimeout(() => (notice.value = ""), 4500);
 });
+const mcpFlow = ref("");
+function clearMcpFlow() {
+  mcpFlow.value = "";
+  sessionStorage.removeItem("orvyn.mcp");
+}
 onMounted(async () => {
+  // Keep the opaque request ID across the existing OIDC sign-in round trip.
+  if (
+    typeof route.query.mcp === "string" &&
+    z.uuid().safeParse(route.query.mcp).success
+  ) {
+    mcpFlow.value = route.query.mcp;
+    sessionStorage.setItem("orvyn.mcp", mcpFlow.value);
+    const query = { ...route.query };
+    delete query.mcp;
+    await router.replace({ path: route.path, query });
+  } else {
+    try {
+      mcpFlow.value = sessionStorage.getItem("orvyn.mcp") || "";
+    } catch {}
+  }
   viewportWidth.value = window.innerWidth;
   viewport = window.matchMedia("(max-width: 760px)");
   viewportChanged(viewport);
@@ -1260,6 +1280,12 @@ onBeforeUnmount(() => {
     </div>
     <p>Opening your workspace…</p>
   </div>
+  <McpConsent
+    v-else-if="signedIn && me && mcpFlow"
+    :flow="mcpFlow"
+    :account="me"
+    @close="clearMcpFlow"
+  />
   <div v-else-if="!signedIn || linkAction" class="auth-shell">
     <div class="auth-story">
       <a class="auth-brand" href="/"
@@ -1305,6 +1331,10 @@ onBeforeUnmount(() => {
         <AppIcon name="palette" />
       </button>
       <section class="auth-panel">
+        <p v-if="mcpFlow">
+          Sign in to review the ChatGPT connection.
+          <button @click="clearMcpFlow">Cancel connection</button>
+        </p>
         <div v-if="authFeedback" class="auth-feedback" role="alert">
           <AppIcon name="shield" :size="19" />
           <div>

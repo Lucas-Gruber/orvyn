@@ -304,6 +304,7 @@ class AuthController {
       ]);
       await c.query("DELETE FROM sessions WHERE user_id=$1", [uid]);
       await c.query("DELETE FROM account_tokens WHERE user_id=$1", [uid]);
+      await c.query("DELETE FROM mcp_authorizations WHERE user_id=$1", [uid]);
       await c.query("DELETE FROM mcp_tokens WHERE user_id=$1", [uid]);
       await audit(c, uid, "account.password_reset");
     });

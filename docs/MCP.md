@@ -1,9 +1,21 @@
 # Connect an MCP client to Orvyn
 
-1. Enable the API with `ORVYN_MCP_ENABLED=true` and restart the API replicas. In Helm set `api.mcpEnabled=true` or select **Enable MCP integrations** in Rancher. The default is off. Apply database migration 50 with the regular deployment migrations.
-2. Open **Account & security → MCP integrations**, name your client and create a token. Leave write access unchecked for search and reading. Copy the token once into the client's secret store.
-3. Choose **Streamable HTTP** and enter the URL shown in settings, for example `https://orvyn.example.org/api/v1/mcp`. Configure HTTP bearer authentication. Use HTTPS outside local development. The client must support a manually supplied token. The endpoint accepts stateless JSON responses over POST. Pass through Authorization and Accept headers at the proxy. If the client sends Origin it must match ORVYN_ORIGIN.
-4. Connect and try `list_spaces` followed by `search_pages`. Use the returned IDs with `read_page`, `read_database` or `read_record`.
+Enable the API with `ORVYN_MCP_ENABLED=true` and restart the API replicas. In Helm set `api.mcpEnabled=true` or select **Enable MCP integrations** in Rancher. The default is off. Apply migrations through 51. Set ORVYN_ORIGIN to the exact public HTTPS origin. Forward Authorization, Accept and WWW-Authenticate headers, the /api routes and both /.well-known endpoints through the web service.
+
+## ChatGPT with OAuth
+
+1. Open **Account & security → MCP integrations** in Orvyn and copy the server URL.
+2. In ChatGPT settings, open **Apps**, enable developer mode if required and add a custom MCP server. Choose **OAuth** and dynamic client registration (DCR). Leave the client ID and secret empty.
+3. Start the connection in ChatGPT, sign in to Orvyn, verify the displayed account and choose read-only or explicitly enable requested write access. Deny unexpected requests.
+4. Ask ChatGPT to list your spaces. To disconnect, choose **Revoke connection** in Orvyn. Refresh tokens rotate on use. Reusing an old refresh token revokes the grant. Access tokens last up to one hour and the connection expires after 30 days.
+
+The API advertises RFC 9728 metadata at `/.well-known/oauth-protected-resource/api/v1/mcp` and RFC 8414 metadata at `/.well-known/oauth-authorization-server`. The client uses public authorization code flow with S256 PKCE, an exact MCP resource URI, issuer identification and scopes `mcp:read` and optionally `mcp:write`. Registration accepts only the [documented ChatGPT callbacks](https://developers.openai.com/apps-sdk/build/auth/) on chatgpt.com. Both successful and denied callbacks include the issuer and original state. A browser-bound authorization request expires after ten minutes and a code after 90 seconds.
+
+## Manual bearer tokens
+
+1. Open **Account & security → MCP integrations**, name your client and create a token. Leave write access unchecked for search and reading. Copy the token once into the client's secret store.
+2. Choose **Streamable HTTP** and enter the URL shown in settings, for example `https://orvyn.example.org/api/v1/mcp`. Configure HTTP bearer authentication. Use HTTPS outside local development. The client must support a manually supplied token. The endpoint accepts stateless JSON responses over POST. Pass through Authorization and Accept headers at the proxy. If the client sends Origin it must match ORVYN_ORIGIN.
+3. Connect and try `list_spaces` followed by `search_pages`. Use the returned IDs with `read_page`, `read_database` or `read_record`.
 
 For Codex, store the token in the environment variable `ORVYN_MCP_TOKEN` and add this entry to your config.toml, substituting your host.
 

@@ -720,6 +720,26 @@ ALTER TABLE oidc_flows ADD COLUMN invitation_continuation text REFERENCES oidc_i
 );
 CREATE INDEX mcp_tokens_owner ON mcp_tokens(user_id,expires_at);`,
   },
+  {
+    version: 51,
+    sql: `CREATE TABLE mcp_clients (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), redirects text[] NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE mcp_tokens ADD COLUMN client_id uuid REFERENCES mcp_clients(id),
+ ADD COLUMN resource text, ADD COLUMN access_expires_at timestamptz,
+ ADD COLUMN refresh_hash text UNIQUE;
+CREATE TABLE mcp_authorizations (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), browser_hash text NOT NULL,
+ client_id uuid NOT NULL REFERENCES mcp_clients(id), redirect_uri text NOT NULL,
+ state text NOT NULL, challenge text NOT NULL, writable boolean NOT NULL, resource text NOT NULL,
+ expires_at timestamptz NOT NULL DEFAULT now()+interval '10 minutes',
+ code_hash text UNIQUE, user_id uuid REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE mcp_used_refresh (
+ digest text PRIMARY KEY, token_id uuid NOT NULL REFERENCES mcp_tokens(id) ON DELETE CASCADE
+);`,
+  },
 ] as const;
 
 export async function migrate(pool: Pool, target = migrations.at(-1)!.version) {
