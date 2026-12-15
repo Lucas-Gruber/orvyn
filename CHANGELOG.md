@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- Paste images directly into editable pages and project records. Images are
+  stored as private attachments on the destination page.
+- Connect MCP clients over Streamable HTTP. Users can issue and revoke
+  read-only or read/write tokens under Account & security. The server is
+  disabled by default. See [MCP configuration](docs/MCP.md).
+- Grant agents read-only access to explicit pages with separate
+  [scoped credentials](docs/AGENT_ACCESS.md).
+- Upgrade all four images and the chart together. Migrations 49 and 50 add
+  the credential tables for scoped agent reads and MCP.
+
 ## 0.3.3
 
 - Release the resizable sidebar and Mermaid conversion from 0.3.2 with corrected

@@ -1,10 +1,9 @@
 # Orvyn — Your knowledge. Organized.
 
-Version **0.3.3** adds a resizable sidebar with saved widths and one-click
-rendering of existing Mermaid code blocks. It includes the larger Markdown,
-connection-recovery and concurrent local attachment fixes from 0.3.1.
-Upgrade the chart and all four application images together; explicit older image
-tag/digest overrides prevent those fixes from taking effect.
+Version **0.4.0** adds clipboard image uploads in pages and records, scoped
+agent reads and an optional MCP server. Enable MCP with `api.mcpEnabled`
+to let users issue tokens in their account settings. Upgrade the chart and all
+four application images together for migrations 49 and 50.
 
 ![Orvyn](https://raw.githubusercontent.com/Lucas-Gruber/orvyn/main/infrastructure/helm/orvyn/icon.png)
 
