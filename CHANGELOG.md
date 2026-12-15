@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Connect ChatGPT to the optional [MCP server](docs/MCP.md) through OAuth.
+  The account settings guide shows the server URL and setup steps.
+- Review permissions before granting access. Read-only is the default.
+  OAuth uses dynamic registration for ChatGPT, S256 PKCE, one-time codes
+  and rotating refresh tokens. Existing manual bearer tokens still work.
+- Apply migration 51 and forward discovery requests under `/.well-known/`
+  to the web service. MCP remains disabled by default.
+
 ## 0.4.0
 
 - Paste images directly into editable pages and project records. Images are

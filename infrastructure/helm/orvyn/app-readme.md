@@ -1,9 +1,9 @@
 # Orvyn — Your knowledge. Organized.
 
-Version **0.4.0** adds clipboard image uploads in pages and records, scoped
-agent reads and an optional MCP server. Enable MCP with `api.mcpEnabled`
-to let users issue tokens in their account settings. Upgrade the chart and all
-four application images together for migrations 49 and 50.
+Version **0.5.0** adds ChatGPT OAuth to the optional MCP server. Enable
+`api.mcpEnabled` and follow the instructions in Account & security → MCP
+integrations. Forward `/.well-known/` discovery requests to the web service.
+Upgrade all four application images together for migration 51.
 
 ![Orvyn](https://raw.githubusercontent.com/Lucas-Gruber/orvyn/main/infrastructure/helm/orvyn/icon.png)
 
