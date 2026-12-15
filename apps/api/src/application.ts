@@ -22,6 +22,7 @@ import { FilesModule } from "./files.module.js";
 import { storageHealth, attachments } from "./files/storage.js";
 import { AuthModule } from "./auth.module.js";
 import { SpacesModule } from "./spaces.module.js";
+import { McpModule } from "./mcp.module.js";
 import { PagesModule } from "./pages.module.js";
 import { HealthModule } from "./health.module.js";
 import { DatabaseRelationsModule } from "./database-relations.module.js";
@@ -45,6 +46,7 @@ import { IntegrationsModule } from "./integrations.module.js";
     AuthModule,
     SpacesModule,
     PagesModule,
+    McpModule,
     HealthModule,
     CommentsModule,
     NotificationsModule,

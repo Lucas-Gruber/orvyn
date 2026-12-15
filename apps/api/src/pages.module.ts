@@ -54,7 +54,7 @@ function documentInput(body: any) {
   return { title: text(body.title, 300), document, version: body.version };
 }
 @Controller("api/v1")
-class PagesController {
+export class PagesController {
   @Get("search") async search(
     @Req() req: any,
     @Res({ passthrough: true }) res: any,
@@ -169,8 +169,10 @@ class PagesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      title = text(body?.title, 300);
+    return PagesController.createPage(await user(req), id, body);
+  }
+  static async createPage(uid: string, id: string, body: any) {
+    const title = text(body?.title, 300);
     const kind = body?.kind ?? "page";
     if (!["page", "folder", "whiteboard"].includes(kind))
       fail(400, "Choose a page, folder or whiteboard");
@@ -200,8 +202,10 @@ class PagesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      input = documentInput(body);
+    return PagesController.savePage(await user(req), id, body);
+  }
+  static async savePage(uid: string, id: string, body: any) {
+    const input = documentInput(body);
     return transaction(async (c) => {
       const p = await pageWrite(c, uid, id);
       if (p.kind === "whiteboard")
@@ -272,8 +276,10 @@ class PagesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      title = text(body?.title, 300);
+    return PagesController.renamePage(await user(req), id, body);
+  }
+  static async renamePage(uid: string, id: string, body: any) {
+    const title = text(body?.title, 300);
     if (!Number.isSafeInteger(body?.titleVersion))
       fail(400, "Title version required");
     return transaction(async (c) => {

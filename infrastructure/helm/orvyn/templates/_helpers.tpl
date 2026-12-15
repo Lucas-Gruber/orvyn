@@ -198,6 +198,8 @@ valueFrom:
       value: "3001"
     - name: MAX_UPLOAD_BYTES
       value: {{ $root.Values.api.maxUploadBytes | quote }}
+    - name: ORVYN_MCP_ENABLED
+      value: {{ $root.Values.api.mcpEnabled | quote }}
     - name: ORVYN_REGISTRATION_ENABLED
       value: {{ $root.Values.auth.registration.enabled | quote }}
     - name: ORVYN_REGISTRATION_ALLOWED_EMAIL_DOMAINS

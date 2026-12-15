@@ -17,9 +17,11 @@ import { queueMail } from "./auth/mail.js";
 import { spaceAccess, memberRole, roleRanks } from "./permissions/access.js";
 import { appearanceInput } from "@orvyn/shared";
 @Controller("api/v1")
-class SpacesController {
+export class SpacesController {
   @Get("spaces") async spaces(@Req() req: any) {
-    const uid = await user(req);
+    return SpacesController.listSpaces(await user(req));
+  }
+  static async listSpaces(uid: string) {
     return (
       await db.query(
         "SELECT s.id,s.name,s.kind,s.version,s.icon,s.cover_preset,s.appearance_version,CASE WHEN s.owner_id=$1 THEN 'Owner' ELSE m.role END AS role FROM spaces s LEFT JOIN space_members m ON m.space_id=s.id AND m.user_id=$1 WHERE s.owner_id=$1 OR m.user_id=$1 ORDER BY s.name",

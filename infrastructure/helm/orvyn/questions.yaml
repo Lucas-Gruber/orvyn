@@ -519,6 +519,13 @@ questions:
     type: int
     default: 3001
     group: Advanced
+  - variable: api.mcpEnabled
+    label: Enable MCP integrations
+    type: boolean
+    default: false
+    group: Advanced
+    description: Allow users to issue read-only or read/write MCP tokens in account
+      settings.
   - variable: api.maxUploadBytes
     label: Api / max Upload Bytes
     type: int

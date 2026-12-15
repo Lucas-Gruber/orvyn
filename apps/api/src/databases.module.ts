@@ -87,7 +87,7 @@ const emptyConfig: ViewConfig = {
   dateProperty: null,
 };
 @Controller("api/v1")
-class DatabasesController {
+export class DatabasesController {
   @Get("spaces/:id/databases") async list(
     @Req() req: any,
     @Param("id") id: string,
@@ -106,8 +106,10 @@ class DatabasesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      name = text(body?.name, 120);
+    return DatabasesController.createDatabase(await user(req), id, body);
+  }
+  static async createDatabase(uid: string, id: string, body: any) {
+    const name = text(body?.name, 120);
     return transaction(async (c) => {
       const s = await spaceAccess(c, uid, id, 30, true),
         parent = await newPageParent(
@@ -169,7 +171,7 @@ class DatabasesController {
       return { page: p, ...(await this.metadata(uid, p.id, c)) };
     });
   }
-  private async metadata(uid: string, id: string, c: any = db) {
+  static async metadata(uid: string, id: string, c: any = db) {
     const context = await database(c, uid, id);
     return {
       id: context.page.id,
@@ -190,7 +192,7 @@ class DatabasesController {
     };
   }
   @Get("databases/:id") async get(@Req() req: any, @Param("id") id: string) {
-    return this.metadata(await user(req), id);
+    return DatabasesController.metadata(await user(req), id);
   }
   @Post("databases/:id/properties") async addProperty(
     @Req() req: any,
@@ -596,7 +598,9 @@ class DatabasesController {
     @Param("id") id: string,
     @Param("record") recordId: string,
   ) {
-    const uid = await user(req);
+    return DatabasesController.readRecord(await user(req), id, recordId);
+  }
+  static async readRecord(uid: string, id: string, recordId: string) {
     return readSnapshot(async (c) => {
       await c.query(
         "SELECT s.id FROM spaces s JOIN pages p ON p.space_id=s.id WHERE p.id::text=$1 FOR SHARE OF s",
@@ -647,8 +651,10 @@ class DatabasesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      input = parse<z.infer<typeof recordInput>>(recordInput, body);
+    return DatabasesController.createRecord(await user(req), id, body);
+  }
+  static async createRecord(uid: string, id: string, body: any) {
+    const input = parse<z.infer<typeof recordInput>>(recordInput, body);
     return transaction(async (c) => {
       const context = await database(c, uid, id, 30, true),
         values = valuesFor(context.properties, input.values);
@@ -712,8 +718,15 @@ class DatabasesController {
     @Body() body: any,
   ) {
     mutation(req);
-    const uid = await user(req),
-      input = parse<z.infer<typeof patchInput>>(patchInput, body);
+    return DatabasesController.updateRecord(await user(req), id, record, body);
+  }
+  static async updateRecord(
+    uid: string,
+    id: string,
+    record: string,
+    body: any,
+  ) {
+    const input = parse<z.infer<typeof patchInput>>(patchInput, body);
     return transaction(async (c) => {
       const context = await database(c, uid, id, 30, true),
         page = await pageAccess(c, uid, record, 30),

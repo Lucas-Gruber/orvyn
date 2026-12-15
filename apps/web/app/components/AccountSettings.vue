@@ -44,7 +44,43 @@ async function revoke(s: any) {
     else await load();
   });
 }
-onMounted(() => run(load));
+const integrations = ref<{
+  enabled: boolean;
+  endpoint: string;
+  tokens: { id: string; name: string; writable: boolean; expires_at: string }[];
+}>();
+const tokenName = ref(""),
+  writable = ref(false),
+  secret = ref("");
+async function loadTokens() {
+  integrations.value = await $fetch("/api/v1/mcp/tokens");
+}
+function issueToken() {
+  return run(async () => {
+    secret.value = "";
+    const issued = await $fetch<{ token: string }>("/api/v1/mcp/tokens", {
+      method: "POST",
+      body: { name: tokenName.value, writable: writable.value },
+    });
+    secret.value = issued.token;
+    tokenName.value = "";
+    writable.value = false;
+    await loadTokens();
+  });
+}
+function revokeToken(id: string) {
+  return run(async () => {
+    await $fetch("/api/v1/mcp/tokens/" + id, { method: "DELETE", body: {} });
+    secret.value = "";
+    await loadTokens();
+  });
+}
+onMounted(() =>
+  run(async () => {
+    await load();
+    await loadTokens();
+  }),
+);
 watch(
   () => props.me.displayName,
   (value) => {
@@ -128,6 +164,54 @@ async function saveProfile() {
       </button>
     </div>
     <p v-else>Email verified</p>
+    <section
+      v-if="
+        integrations && (integrations.enabled || integrations.tokens.length)
+      "
+      class="settings-card"
+    >
+      <h2>MCP integrations</h2>
+      <form v-if="integrations.enabled" @submit.prevent="issueToken">
+        <p>Streamable HTTP · {{ integrations.endpoint }}</p>
+        <p>
+          Tokens can read all spaces and pages you can access. They expire after
+          30 days.
+        </p>
+        <label
+          >Client name
+          <input
+            v-model="tokenName"
+            required
+            maxlength="80"
+            placeholder="My assistant"
+        /></label>
+        <label
+          ><input v-model="writable" type="checkbox" /> Allow creating and
+          editing pages, databases and records</label
+        >
+        <button :disabled="busy || !tokenName.trim()">Create token</button>
+        <label v-if="secret"
+          >Copy this bearer token now. It is shown only once.
+          <input
+            readonly
+            :value="secret"
+            @focus="($event.target as HTMLInputElement).select()"
+          />
+        </label>
+      </form>
+      <ul class="session-list">
+        <li v-for="token in integrations.tokens" :key="token.id">
+          <div>
+            {{ token.name }} ·
+            {{ token.writable ? "Read and write" : "Read only" }} · Expires
+            {{ new Date(token.expires_at).toLocaleDateString() }}
+          </div>
+          <button :disabled="busy" @click="revokeToken(token.id)">
+            Revoke token
+          </button>
+        </li>
+      </ul>
+    </section>
     <h2>Active sessions</h2>
     <ul class="session-list">
       <li v-for="s in sessions" :key="s.id">

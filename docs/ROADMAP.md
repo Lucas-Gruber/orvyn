@@ -89,7 +89,7 @@ Work through these areas in order, preserving working features and committing/pu
    - [ ] Coordinated scheduled attachment/key backups, encrypted offsite copies, observability and production disaster recovery.
    - [ ] Load testing, object-store deployment policies, accessibility and broader browser validation.
 10. MCP and API integrations
-    - [ ] MCP server, documented transport and permission-checked search/read/write tools.
-    - [ ] External integration authentication, scoped access, revocation and auditability.
-    - [ ] Application/Helm/Rancher configuration and MCP client/authorization tests.
+    - [x] [MCP server](MCP.md), documented transport and permission-checked search/read/write tools.
+    - [x] External integration authentication, scoped access, revocation and auditability.
+    - [x] Application/Helm/Rancher configuration and MCP client/authorization tests.
     - [ ] Generated OpenAPI schemas and machine-readable API documentation.

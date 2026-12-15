@@ -312,6 +312,7 @@
         "readinessProbe",
         "livenessProbe",
         "service",
+        "mcpEnabled",
         "maxUploadBytes"
       ],
       "properties": {
@@ -421,6 +422,9 @@
               "maximum": 65535
             }
           }
+        },
+        "mcpEnabled": {
+          "type": "boolean"
         },
         "maxUploadBytes": {
           "type": "integer",

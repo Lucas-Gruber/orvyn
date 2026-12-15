@@ -710,6 +710,16 @@ CREATE INDEX oidc_invitation_continuations_expiry ON oidc_invitation_continuatio
 ALTER TABLE oidc_flows ADD COLUMN invitation_continuation text REFERENCES oidc_invitation_continuations(browser_hash) ON DELETE SET NULL;`,
   },
   { version: 49, sql: integrationAccessMigration },
+  {
+    version: 50,
+    sql: `CREATE TABLE mcp_tokens (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ token_hash text UNIQUE NOT NULL, name text NOT NULL, writable boolean NOT NULL,
+ expires_at timestamptz NOT NULL DEFAULT now() + interval '30 days'
+);
+CREATE INDEX mcp_tokens_owner ON mcp_tokens(user_id,expires_at);`,
+  },
 ] as const;
 
 export async function migrate(pool: Pool, target = migrations.at(-1)!.version) {

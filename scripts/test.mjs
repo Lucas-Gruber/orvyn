@@ -105,6 +105,7 @@ try {
     ORVYN_ORIGIN: base,
     NODE_ENV: "test",
     ORVYN_OIDC_ALLOW_HTTP_LOCAL: "true",
+    ORVYN_MCP_ENABLED: "true",
     TEST_ORIGIN: base,
     TEST_URL: base,
   };
@@ -139,6 +140,7 @@ try {
       ? args
       : [
           "tests/accounts.test.mjs",
+          "tests/mcp.test.mjs",
           "tests/profiles.test.mjs",
           "tests/registration-policy.test.mjs",
           "tests/runtime-diagnostics.test.mjs",

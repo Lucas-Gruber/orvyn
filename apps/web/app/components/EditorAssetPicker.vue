@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { supportsImageBlock, uploadEditorAsset } from "../utils/editorAssets";
 const props = defineProps<{ open: boolean; pageId: string; image: boolean }>(),
   emit = defineEmits<{
     close: [];
@@ -11,13 +12,9 @@ const files = ref<any[]>([]),
   busy = ref(false),
   description = ref(""),
   limit = ref(0);
-const supported = (file: any) =>
-    ["image/png", "image/jpeg", "image/gif", "image/webp"].includes(
-      file.media_type,
-    ),
-  shown = computed(() =>
-    files.value.filter((f) => !props.image || supported(f)),
-  );
+const shown = computed(() =>
+  files.value.filter((f) => !props.image || supportsImageBlock(f)),
+);
 let generation = 0;
 watch(
   () => props.open,
@@ -57,13 +54,8 @@ async function upload() {
   busy.value = true;
   error.value = "";
   try {
-    const data = new FormData();
-    data.append("file", chosen.value);
-    const file = await $fetch<any>(`/api/v1/pages/${props.pageId}/files`, {
-      method: "POST",
-      body: data,
-    });
-    if (props.image && !supported(file)) {
+    const file = await uploadEditorAsset(props.pageId, chosen.value);
+    if (props.image && !supportsImageBlock(file)) {
       error.value =
         "This file was uploaded as an attachment. Choose a PNG, JPEG, GIF or WebP image for an image block.";
       chosen.value = undefined;
@@ -101,8 +93,7 @@ onBeforeUnmount(() => generation++);
     <form class="asset-upload" @submit.prevent="upload">
       <label for="editor-asset-file">{{
         image ? "Choose image" : "Choose file"
-      }}</label
-      ><input
+      }}</label><input
         id="editor-asset-file"
         type="file"
         :accept="

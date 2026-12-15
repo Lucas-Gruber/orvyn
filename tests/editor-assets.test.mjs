@@ -399,6 +399,51 @@ test("Chromium: upload and embed private image/file blocks, reader download, rel
     await expect(
       page.getByText("All changes saved", { exact: true }),
     ).toBeVisible();
+    const database = (
+      await request(`spaces/${space.id}/databases`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { name: "Projects" },
+      })
+    ).data;
+    const item = (
+      await request(`databases/${database.id}/records`, {
+        method: "POST",
+        cookie: owner.cookie,
+        body: { title: "Clipboard item" },
+      })
+    ).data;
+    await page.goto(base + pageLink(item.pageId));
+    await expect(doc).toBeEditable();
+    await doc.click();
+    await page.keyboard.insertText("BeforeAfter");
+    for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.evaluate(async (data) => {
+      const blob = new Blob(
+        [Uint8Array.from(atob(data), (c) => c.charCodeAt(0))],
+        { type: "image/png" },
+      );
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": blob }),
+      ]);
+    }, imageBytes.toString("base64"));
+    await page.keyboard.press("Control+v");
+    await expect(doc.locator(".image-asset img")).toBeVisible();
+    await expect(doc.locator(":scope > p").first()).toHaveText("Before");
+    await expect(doc.locator(":scope > p").last()).toHaveText("After");
+    await expect(
+      page.getByText("All changes saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(doc.locator(".image-asset img")).toBeVisible();
+    assert.equal(
+      (await request(`pages/${item.pageId}/files`, { cookie: owner.cookie }))
+        .data.length,
+      1,
+    );
     assert.deepEqual(errors, []);
   } catch (e) {
     if (page)

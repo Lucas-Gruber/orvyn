@@ -9,6 +9,7 @@ import ToggleNode from "./ToggleNode.vue";
 import TableOfContentsNode from "./TableOfContentsNode.vue";
 import CodeBlockNode from "./CodeBlockNode.vue";
 import WhiteboardNode from "./WhiteboardNode.vue";
+import { supportsImageBlock, uploadEditorAsset } from "../utils/editorAssets";
 import AssetNode from "./AssetNode.vue";
 import PagePreviewNode from "./PagePreviewNode.vue";
 import VideoEmbedNode from "./VideoEmbedNode.vue";
@@ -787,6 +788,24 @@ function initialize() {
         ),
         tabindex: "0",
       }),
+      handlePaste(view, event) {
+        const data = event.clipboardData;
+        if (!view.editable || !data) return false;
+        const files = Array.from(data.files).filter((file) =>
+          file.type.startsWith("image/"),
+        );
+        if (!files.length) {
+          for (const item of Array.from(data.items)) {
+            if (item.kind !== "file" || !item.type.startsWith("image/"))
+              continue;
+            const file = item.getAsFile();
+            if (file) files.push(file);
+          }
+        }
+        if (!files.length) return false;
+        void pasteImages(files);
+        return true;
+      },
       handleKeyDown: (_view, event) => {
         if (
           (event.metaKey || event.ctrlKey) &&
@@ -864,6 +883,13 @@ function initialize() {
     onTransaction({ transaction }) {
       tick.value++;
       if (transaction.docChanged) {
+        for (const range of pastes) {
+          range.from = transaction.mapping.map(range.from, 1);
+          range.to = Math.max(
+            range.from,
+            transaction.mapping.map(range.to, -1),
+          );
+        }
         scheduleHighlights();
         schedulePeople();
       }
@@ -1059,6 +1085,58 @@ function closeDocumentLink() {
   showDocumentLink.value = false;
   pickerSelectionActive = false;
   editor.value?.commands.focus();
+}
+// Map pending insertions through local and remote edits until each upload completes.
+const pastes = new Set<{ from: number; to: number }>();
+const pasteError = ref("");
+async function pasteImages(files: File[]) {
+  const target = editor.value,
+    page = props.pageId;
+  if (!target?.isEditable) return;
+  const { from, to } = target.state.selection;
+  const range = { from, to };
+  pastes.add(range);
+  pasteError.value = "";
+  const active = () =>
+    editor.value === target &&
+    !target.isDestroyed &&
+    target.isEditable &&
+    props.pageId === page;
+  try {
+    const images = [];
+    for (const file of files) {
+      if (!active()) return;
+      const asset = await uploadEditorAsset(page, file);
+      if (!active()) return;
+      if (!supportsImageBlock(asset)) {
+        pasteError.value =
+          "Only PNG, JPEG, GIF and WebP can be inserted as images.";
+        continue;
+      }
+      images.push({
+        type: "orvynImage",
+        attrs: { fileId: asset.id, label: asset.filename },
+      });
+    }
+    if (!active() || !images.length) return;
+    const selection = target.state.selection;
+    const updateSelection =
+      selection.from === range.from && selection.to === range.to;
+    if (
+      !target.commands.insertContentAt(
+        range,
+        [...images, { type: "paragraph" }],
+        { updateSelection },
+      )
+    )
+      pasteError.value = "Could not insert images here.";
+  } catch (error: any) {
+    if (active())
+      pasteError.value =
+        error.data?.message || "Image upload failed. Please try again.";
+  } finally {
+    pastes.delete(range);
+  }
 }
 async function openAsset(image: boolean) {
   if (!editor.value?.isEditable) return;
@@ -1544,6 +1622,7 @@ onBeforeUnmount(() => {
         ×
       </button>
     </div>
+    <p v-if="pasteError" class="error" role="alert">{{ pasteError }}</p>
     <p v-if="headingMessage" class="heading-link-notice" role="status">
       {{ headingMessage }}
     </p>

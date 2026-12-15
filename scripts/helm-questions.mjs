@@ -49,6 +49,10 @@ const info = {
     "Application log level",
     "Structured diagnostics for startup, storage, OIDC and dependency failures. Debug logging excludes credentials, tokens and raw error payloads.",
   ],
+  "api.mcpEnabled": [
+    "Enable MCP integrations",
+    "Allow users to issue read-only or read/write MCP tokens in account settings.",
+  ],
   "auth.registration.enabled": [
     "Allow local account creation",
     "Controls local self-registration only. Existing password sign-in/recovery remains available; OIDC provisioning is controlled separately by the provider. Configure and test administrator access before disabling.",

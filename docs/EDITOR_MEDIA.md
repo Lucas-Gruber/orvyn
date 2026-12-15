@@ -1,5 +1,7 @@
 # Images and files in documents
 
+Paste a screenshot or copied image with Ctrl+V or Cmd+V in an editable page or database record. Orvyn uploads it as a private attachment on that page and inserts an image block at the selection.
+
 Use `/image` or `/file` to upload and insert an attachment directly in the editor, or select an existing attachment from the current page. Image descriptions and file labels are optional. Images support PNG, JPEG, GIF and WebP; other formats remain downloadable attachments. The picker displays the configured upload limit and the latest 200 existing attachments.
 
 The document stores an attachment ID and an authored description/label. It does not contain a public bucket URL, arbitrary image URL or copied file bytes. New references must point to ready files the author can read; image references additionally require a supported raster media type. REST writes and collaborative updates enforce this before committing. Existing references to deleted or subsequently restricted files do not prevent editing unrelated document content.
