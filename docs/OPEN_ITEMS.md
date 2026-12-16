@@ -28,7 +28,7 @@ nicht vollständig erfüllt.
 Befund aus diesem Chat und den [CI-Läufen](https://github.com/Lucas-Gruber/orvyn/actions).
 
 - [ ] **001 · Nachweis offen:** Rancher: klären, warum bei dir weiterhin nur Chart 0.2.0 sichtbar ist beziehungsweise die Aktualisierungsaktion fehlt. 0.3.0 ist veröffentlicht und anonym aus GHCR abrufbar; Repository-Typ, Konfiguration und Rancher-Version sind noch ungeklärt.
-- [ ] **002 · Nachweis offen:** Den fehlgeschlagenen Browser-Test zur Datenbank-Modalvorschau reproduzieren und die Ursache beheben. Der separate main-Lauf war rot, der vollständige Release-Lauf desselben Anwendungscodes grün; eine Ursache ist bislang nicht belegt.
+- [x] **002 · Behoben in 0.5.1.** Die Datensatzvorschau öffnete sich vor der Aktualisierung der URL. Der Chromium-Test prüft die URL beim Öffnen und den Datensatz nach dem Neuladen.
 
 ## MCP und externe API-Nutzung
 

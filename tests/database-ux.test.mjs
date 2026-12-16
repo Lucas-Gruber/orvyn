@@ -378,11 +378,36 @@ test("Chromium: database side/modal/full-page editing, templates, context menus 
       .getByRole("button", { name: "Save view", exact: true })
       .click();
     await expect(settings).not.toBeVisible();
+    // Capture the URL in the first DOM update that exposes the modal. Checking
+    // page.url() after a Playwright round trip can hide an unfinished navigation.
+    const firstModalUrl = page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const observer = new MutationObserver(() => {
+            if (!document.querySelector("dialog.page-peek[open]")) return;
+            observer.disconnect();
+            resolve(location.href);
+          });
+          observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ["open"],
+          });
+        }),
+    );
     await row().click();
     await expect(peek).toBeVisible();
     assert.equal(await peek.evaluate((el) => el.matches(":modal")), true);
+    const preview = new URL(await firstModalUrl).searchParams;
+    assert.equal(preview.get("page"), database.id);
+    assert.equal(preview.get("peek"), record.pageId);
+    assert.equal(preview.get("peekMode"), "modal");
     await page.reload();
     await expect(peek).toBeVisible();
+    await expect(
+      peek.getByRole("textbox", { name: "Page title", exact: true }),
+    ).toHaveValue(record.title);
     assert.equal(await peek.evaluate((el) => el.matches(":modal")), true);
     await expect(
       page

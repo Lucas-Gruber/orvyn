@@ -448,17 +448,15 @@ function toggleExpanded(id: string) {
     ? expanded.value.filter((p) => p !== id)
     : [...expanded.value, id];
 }
-async function updateLocation() {
-  await router.push({
+async function updateLocation(id = peekId.value, mode = peekMode.value) {
+  return router.push({
     path: "/",
     hash: targetHeading.value && page.value ? "#h-" + targetHeading.value : "",
     query: space.value
       ? {
           space: space.value.id,
           ...(page.value ? { page: page.value.id } : {}),
-          ...(peekId.value
-            ? { peek: peekId.value, peekMode: peekMode.value }
-            : {}),
+          ...(id ? { peek: id, peekMode: mode } : {}),
         }
       : {},
   });
@@ -676,14 +674,17 @@ async function openRecord(id: string, mode: RecordOpenMode = "side") {
   }
   await navigate(async () => {
     await beforeNavigate();
-    peekReturnFocus =
+    const trigger =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : undefined;
+    // A cached preview can mount before router.push commits the URL. Make
+    // the record reloadable before showing it or moving focus into it.
+    if (await updateLocation(id, mode)) return;
+    peekReturnFocus = trigger;
     closeComments();
     peekMode.value = mode;
     peekId.value = id;
-    await updateLocation();
   });
 }
 async function closePeek() {
