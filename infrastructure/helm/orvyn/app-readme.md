@@ -1,6 +1,7 @@
 # Orvyn — Your knowledge. Organized.
 
-Version **0.5.0** adds ChatGPT OAuth to the optional MCP server. Enable
+Version **0.5.1** fixes record previews disappearing on reload and includes
+ChatGPT OAuth for the optional MCP server. Enable
 `api.mcpEnabled` and follow the instructions in Account & security → MCP
 integrations. Forward `/.well-known/` discovery requests to the web service.
 Upgrade all four application images together for migration 51.

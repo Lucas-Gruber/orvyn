@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.5.0
+## 0.5.1
+
+- Commit the record ID and preview mode to the URL before showing a database
+  preview. Reloading immediately now restores the same record.
+- Includes the ChatGPT OAuth integration from 0.5.0. That release stopped
+  during the Chromium database preview test. Its tag is preserved.
+- Upgrade all four images and the chart together. Migration 51 is unchanged.
+
+## 0.5.0 (not published)
 
 - Connect ChatGPT to the optional [MCP server](docs/MCP.md) through OAuth.
   The account settings guide shows the server URL and setup steps.

@@ -1,6 +1,6 @@
 # Releases
 
-Server CI and release automation are configured. The current release source is **0.5.0**; see [the changelog](CHANGELOG.md) for ChatGPT OAuth and the in-app MCP setup guide. The `v0.5.0` tag publishes matching server images and the Helm chart only after its release workflow succeeds. A source version or pushed tag alone does not establish artifact availability; check the [completed release](https://github.com/Lucas-Gruber/orvyn/releases/tag/v0.5.0) before deployment. Version numbers are not a production-readiness claim. Do not create tags or publish releases without explicit authorization. The version command never commits, tags, pushes or publishes anything.
+Server CI and release automation are configured. The current release source is **0.5.1**; see [the changelog](CHANGELOG.md) for the record preview reload fix and ChatGPT OAuth. The `v0.5.1` tag publishes matching server images and the Helm chart only after its release workflow succeeds. A source version or pushed tag alone does not establish artifact availability; check the [completed release](https://github.com/Lucas-Gruber/orvyn/releases/tag/v0.5.1) before deployment. Version numbers are not a production-readiness claim. Do not create tags or publish releases without explicit authorization. The version command never commits, tags, pushes or publishes anything.
 
 ## Checks on pushes and pull requests
 
