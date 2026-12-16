@@ -32,7 +32,8 @@ jobs:
           pnpm release:check
       - name: Install Chromium
         run: |
-          pnpm exec playwright install --with-deps chromium
+          # Hosted Ubuntu runners already have Chromium libraries. Avoid unrelated apt feeds.
+          pnpm exec playwright install chromium
           node -e 'console.log("CHROMIUM_PATH="+require("@playwright/test").chromium.executablePath())' >> "$GITHUB_ENV"
       - name: Validate Helm modes, schema, Kubernetes manifests and Rancher questions
         run: |
@@ -113,5 +114,5 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Remove only this runner's disposable infrastructure
-        if: ${{ always() }}
+        if: ${{ always() && hashFiles('.env') != '' }}
         run: docker compose --env-file .env -f infrastructure/compose/compose.yaml -f infrastructure/compose/ci.yaml down --volumes --remove-orphans

@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
@@ -70,14 +71,22 @@ export async function preflightChart(api, plan, chart, namespace, run) {
   validateChartManifest(existing.manifest, chart);
   return existing.digest;
 }
-export async function publishChart(plan, chart, existing, verify, run) {
+export async function publishChart(
+  plan,
+  chart,
+  existing,
+  verify,
+  run,
+  checkChart,
+  wait = delay,
+) {
   const repository = plan.chart.repository;
   if (!existing) {
     const dockerConfig = resolve(
       process.env.DOCKER_CONFIG || resolve(homedir(), ".docker"),
       "config.json",
     );
-    await run("docker", [
+    const args = [
       "run",
       "--rm",
       "--user",
@@ -96,7 +105,25 @@ export async function publishChart(plan, chart, existing, verify, run) {
       "oci://" + repository.slice(0, repository.lastIndexOf("/")),
       "--registry-config",
       "/registry/config.json",
-    ]);
+    ];
+    // GHCR can briefly miss the uploaded manifest when Helm tags it.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        await run("docker", args);
+        break;
+      } catch (error) {
+        if (
+          attempt === 3 ||
+          !/failed to perform "Tag" on destination: sha256:[a-f0-9]{64}: not found/.test(
+            error.message,
+          )
+        )
+          throw error;
+        await wait(2000 * 2 ** attempt);
+        existing = await checkChart();
+        if (existing) break;
+      }
+    }
   }
   const result = await inspectManifest(run, repository + ":" + plan.imageTag);
   validateChartManifest(result.manifest, chart);

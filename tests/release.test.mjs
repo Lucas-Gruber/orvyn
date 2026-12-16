@@ -19,6 +19,7 @@ import {
   readChartArtifact,
   validateChartManifest,
   preflightChart,
+  publishChart,
 } from "../scripts/release-chart.mjs";
 import { manifestDigest } from "../scripts/release-platforms.mjs";
 
@@ -215,6 +216,73 @@ test("Helm release artifacts reject changed bytes and foreign source metadata", 
     await f.dispose();
   }
 });
+test("Helm retries missing GHCR manifests only after checking the immutable tag", async () => {
+  const plan = {
+    chart: { repository: "ghcr.io/example/charts/orvyn" },
+    imageTag: "1.2.3",
+  };
+  const chart = {
+    path: "/tmp/chart.tgz",
+    filename: "chart.tgz",
+    sha256: "a".repeat(64),
+  };
+  const raw = JSON.stringify({
+    config: { mediaType: "application/vnd.cncf.helm.config.v1+json" },
+    layers: [
+      {
+        mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip",
+        digest: "sha256:" + chart.sha256,
+      },
+    ],
+  });
+  const missing = Error(
+    'failed to perform "Tag" on destination: sha256:' +
+      "b".repeat(64) +
+      ": not found",
+  );
+  for (const found of [null, manifestDigest(raw)]) {
+    const calls = [];
+    await publishChart(
+      plan,
+      chart,
+      null,
+      [],
+      async (_, args) => {
+        if (args.includes("--raw")) return raw;
+        if (args.includes("push") && calls.push("push") === 1) throw missing;
+      },
+      async () => {
+        calls.push("check");
+        return found;
+      },
+      async () => {},
+    );
+    assert.deepEqual(
+      calls,
+      found ? ["push", "check"] : ["push", "check", "push"],
+    );
+  }
+  for (const failure of [missing, Error("unauthorized")]) {
+    let pushes = 0;
+    await assert.rejects(
+      publishChart(
+        plan,
+        chart,
+        null,
+        [],
+        async () => {
+          pushes++;
+          throw failure;
+        },
+        async () => null,
+        async () => {},
+      ),
+      failure,
+    );
+    assert.equal(pushes, failure === missing ? 4 : 1);
+  }
+});
+
 test("Helm publishing happens after all four verified image tags and signs the checked chart digest", async () => {
   const f = await fixture(),
     p = {

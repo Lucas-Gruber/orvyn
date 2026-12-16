@@ -355,9 +355,9 @@ export async function publish({
       "--certificate-oidc-issuer",
       "https://token.actions.githubusercontent.com",
     ];
-  const existingChart = chart
-    ? await preflightChart(api, plan, chart, checked.namespace, run)
-    : null;
+  const checkChart = () =>
+    preflightChart(api, plan, chart, checked.namespace, run);
+  const existingChart = chart ? await checkChart() : null;
   // The registry index itself must contain both promised architectures.
   for (const record of records) {
     const { manifest: value, digest } = await inspectManifest(
@@ -486,7 +486,7 @@ export async function publish({
       throw Error("Promoted image digest did not match the tested release.");
   }
   const chartReference = chart
-    ? await publishChart(plan, chart, existingChart, verify, run)
+    ? await publishChart(plan, chart, existingChart, verify, run, checkChart)
     : undefined;
   if (checked.latest)
     for (const record of records) {
