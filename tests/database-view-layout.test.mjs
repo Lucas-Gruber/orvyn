@@ -120,6 +120,42 @@ test("view layout keeps the title and required fields visible, orders partial la
   ]);
 });
 
+test("database defaults respect permissions, explicit views and stale updates", async () => {
+  const f = await fixture(),
+    viewer = await account();
+  const db = new Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    await db.query("UPDATE spaces SET kind='team' WHERE id=$1", [f.space.id]);
+    await db.query("INSERT INTO space_members VALUES($1,$2,'Viewer')", [
+      f.space.id,
+      viewer.id,
+    ]);
+    const ids = f.meta.views.map((v) => v.id);
+    const board = f.meta.views.find((v) => v.type === "Board").id;
+    const set = async (viewId, cookie = f.owner.cookie) =>
+      (
+        await request(f.path + "/default-view", {
+          method: "PATCH",
+          cookie,
+          body: { viewId, previousId: ids[0] },
+        })
+      ).response.status;
+    assert.ok([403, 404].includes(await set(board, viewer.cookie)));
+    assert.equal(await set(randomUUID()), 404);
+    assert.equal(await set(board), 200);
+    assert.equal(await set(board), 200);
+    assert.equal(await set(ids[0]), 409);
+    assert.deepEqual(
+      (await f.get()).views.map((v) => v.id),
+      [board, ...ids.filter((id) => id !== board)],
+    );
+    assert.equal((await f.query(undefined, viewer.cookie)).view.id, board);
+    assert.equal((await f.query(ids[0])).view.id, ids[0]);
+  } finally {
+    await db.end();
+  }
+});
+
 test("saved column order is scoped per view, validates IDs and versions, follows exports, templates and reversible property deletion", async () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   try {

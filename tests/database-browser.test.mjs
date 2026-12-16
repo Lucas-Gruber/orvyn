@@ -84,6 +84,17 @@ test("Chromium: five database views, live Kanban drag, record documents and save
       }),
     ).toBeVisible();
     await page.getByRole("tab", { name: "Board", exact: true }).click();
+    await page.getByRole("button", { name: "Database options" }).click();
+    await page.getByRole("menuitem", { name: "Default view" }).click();
+    await expect(
+      page.getByLabel("Open database in").locator("option:checked"),
+    ).toHaveText("Board");
+    await page.getByRole("button", { name: "Save default view" }).click();
+    await expect(page.getByText("Default view saved")).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("tab", { name: "Board", exact: true }),
+    ).toHaveAttribute("aria-selected", "true");
     const source = page
         .locator('.board-column[aria-label="To do"] article')
         .filter({ hasText: title }),

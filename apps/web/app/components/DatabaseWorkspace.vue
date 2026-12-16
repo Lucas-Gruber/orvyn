@@ -1128,6 +1128,19 @@ const propertyTypeNames: Record<string, string> = {
   LastEditedTime: "Last edited time",
   LastEditedBy: "Last edited by",
 };
+const defaultSelection = ref<{ viewId: string; previousId: string } | null>(
+  null,
+);
+async function saveDefaultView() {
+  const selection = defaultSelection.value;
+  if (!selection || busy.value) return;
+  await mutate(async () => {
+    await api("/default-view", "PATCH", selection);
+    defaultSelection.value = null;
+    await chooseView(selection.viewId);
+    notice.value = "Default view saved";
+  });
+}
 const rename = ref(""),
   showRename = ref(false);
 async function renameDatabase() {
@@ -1186,7 +1199,13 @@ onBeforeUnmount(() => {
 <template>
   <div class="database-workspace" @keydown="workspaceKeys">
     <p
-      v-if="error && !showCreate && !showSettings && !showRename"
+      v-if="
+        error &&
+        !showCreate &&
+        !showSettings &&
+        !showRename &&
+        !defaultSelection
+      "
       role="alert"
       class="error"
     >
@@ -1271,6 +1290,7 @@ onBeforeUnmount(() => {
             :key="item.id"
             role="tab"
             :aria-selected="viewId === item.id"
+            :title="index === 0 ? item.name + ' · Default view' : item.name"
             :tabindex="viewId === item.id ? 0 : -1"
             @click="chooseView(item.id)"
             @keydown="tabKeys($event, Number(index))"
@@ -1354,6 +1374,17 @@ onBeforeUnmount(() => {
             /></button
           ><UiMenu label="Database options"
             ><button
+              v-if="canEdit && metadata.views.length"
+              role="menuitem"
+              @click="
+                defaultSelection = {
+                  viewId: viewId,
+                  previousId: metadata.views[0].id,
+                }
+              "
+            >
+              <AppIcon name="home" :size="16" />Default view</button
+            ><button
               v-if="canEdit"
               role="menuitem"
               @click="
@@ -1428,6 +1459,46 @@ onBeforeUnmount(() => {
           load();
         "
       />
+      <UiDialog
+        :open="!!defaultSelection && canEdit"
+        title="Default view"
+        @close="defaultSelection = null"
+      >
+        <form
+          v-if="defaultSelection && canEdit"
+          class="database-form"
+          @submit.prevent="saveDefaultView"
+        >
+          <p v-if="error" role="alert" class="error">{{ error }}</p>
+          <p>
+            This view opens first for everyone and moves to the first tab. Links
+            to a specific view keep their selection.
+          </p>
+          <label :for="'default-view-' + domId">Open database in</label>
+          <select
+            :id="'default-view-' + domId"
+            v-model="defaultSelection.viewId"
+          >
+            <option
+              v-for="view in metadata.views"
+              :key="view.id"
+              :value="view.id"
+            >
+              {{ view.name
+              }}{{
+                view.id === metadata.views[0].id ? " (current default)" : ""
+              }}
+            </option>
+          </select>
+          <button
+            :disabled="
+              busy || defaultSelection.viewId === defaultSelection.previousId
+            "
+          >
+            Save default view
+          </button>
+        </form>
+      </UiDialog>
       <UiDialog
         :open="showRename && canEdit"
         title="Rename database"

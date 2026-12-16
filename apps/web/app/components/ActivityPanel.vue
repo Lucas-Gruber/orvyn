@@ -36,6 +36,7 @@ const labels: Record<string, string> = {
   "database.property_converted": "Changed a database property type",
   "database.property_deleted": "Deleted a database property",
   "database.property_restored": "Restored a database property",
+  "database.default_view_changed": "Changed the default database view",
   "database.view_created": "Created a database view",
   "database.view_updated": "Updated a database view",
   "database.record_created": "Created a database record",

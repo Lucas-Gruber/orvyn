@@ -486,6 +486,39 @@ export class DatabasesController {
       return r.rows[0];
     });
   }
+  @Patch("databases/:id/default-view") async setDefaultView(
+    @Req() req: any,
+    @Param("id") id: string,
+    @Body() body: any,
+  ) {
+    mutation(req);
+    const uid = await user(req),
+      schema = z
+        .object({ viewId: z.string().uuid(), previousId: z.string().uuid() })
+        .strict(),
+      input = parse<z.infer<typeof schema>>(schema, body);
+    return transaction(async (c) => {
+      const context = await database(c, uid, id, 30, true);
+      const ids = context.views.map((v) => v.id);
+      if (!ids.includes(input.viewId)) return fail(404, "View not found");
+      if (ids[0] === input.viewId) return input;
+      if (ids[0] !== input.previousId)
+        return fail(
+          409,
+          "Default view changed. Reopen this dialog and try again.",
+        );
+      // Both the workspace and unqualified queries open the first saved view.
+      const order = [input.viewId, ...ids.filter((v) => v !== input.viewId)];
+      await c.query(
+        "UPDATE database_views SET position=array_position($2::uuid[],id)-1 WHERE database_id=$1 AND id=ANY($2::uuid[])",
+        [context.page.id, order],
+      );
+      await audit(c, uid, "database.default_view_changed", {
+        pageId: context.page.id,
+      });
+      return input;
+    });
+  }
   @Patch("databases/:id/views/:view") async updateView(
     @Req() req: any,
     @Param("id") id: string,

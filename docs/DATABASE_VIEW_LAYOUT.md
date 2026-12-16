@@ -1,5 +1,15 @@
 # Database view properties
 
+## Default view
+
+Open **… → Default view** and choose a saved view such as **Board** for Kanban.
+Select **Save default view** to make it the first tab for everyone. This requires
+edit access. Other tabs keep their relative order. Switching tabs normally
+leaves the default unchanged. Embedded databases with an explicit view keep it.
+To restore the original table as the default, choose **Table** and save.
+
+## Field visibility and order
+
 Open **View layout** in a database's view bar to choose visible fields and arrange their display order. The dialog has a separate row for each field, type icons, visibility checkboxes, drag grips and move up/down buttons. Focus a grip and use `Alt Shift Up/Down` for repeated keyboard movement; focus follows the moved row. Cancel discards the dialog draft, Reset layout restores the database's canonical order and all fields, and Save layout persists only that view's layout while retaining its filters, sorting, opening mode and grouping/date settings.
 
 Table headers also have grips, revealed on hover/focus. Drag left/right across another column to place it before/after that column. `Alt Shift Left/Right` on a focused grip moves across the adjacent visible column. Hidden fields retain their position in the full order. The title remains first and visible. A board's grouping field and a calendar's date field remain visible because their view requires them. Every optional field can be hidden, leaving only the title when no other field is required.
