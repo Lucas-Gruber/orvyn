@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- Use **View layout** to show, hide and reorder fields in the current saved view.
+- Use **Database properties** to manage fields across views. **New property**
+  now sits at the top of this dialog. The duplicate menu entry and the
+  detached footer button have been removed.
+- The toolbar wraps on smaller screens. Existing records, permissions and
+  saved layouts are unchanged. No new migration is needed from 0.5.1.
+
 ## 0.5.1
 
 - Commit the record ID and preview mode to the URL before showing a database

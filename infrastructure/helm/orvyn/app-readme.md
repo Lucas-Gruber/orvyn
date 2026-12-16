@@ -1,10 +1,8 @@
 # Orvyn — Your knowledge. Organized.
 
-Version **0.5.1** fixes record previews disappearing on reload and includes
-ChatGPT OAuth for the optional MCP server. Enable
-`api.mcpEnabled` and follow the instructions in Account & security → MCP
-integrations. Forward `/.well-known/` discovery requests to the web service.
-Upgrade all four application images together for migration 51.
+Version **0.6.0** separates **View layout** from **Database properties**.
+Use **Database properties → New property** to add fields from any view.
+No database migration is required when upgrading from 0.5.1.
 
 ![Orvyn](https://raw.githubusercontent.com/Lucas-Gruber/orvyn/main/infrastructure/helm/orvyn/icon.png)
 
