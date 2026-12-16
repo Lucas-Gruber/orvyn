@@ -1,6 +1,7 @@
 # Orvyn — Your knowledge. Organized.
 
-Version **0.6.0** separates **View layout** from **Database properties**.
+Version **0.6.1** lets editors choose a default view per database. It separates **View layout** from **Database properties**.
+Choose **… → Default view → Board → Save default view** to open in Kanban for everyone.
 Use **Database properties → New property** to add fields from any view.
 No database migration is required when upgrading from 0.5.1.
 

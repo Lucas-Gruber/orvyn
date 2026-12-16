@@ -1,6 +1,6 @@
 # Releases
 
-Server CI and release automation are configured. The current release source is **0.6.0**; see [the changelog](CHANGELOG.md) for the updated database toolbar and property controls. The `v0.6.0` tag publishes matching server images and the Helm chart only after its release workflow succeeds. A source version or pushed tag alone does not establish artifact availability; check the [completed release](https://github.com/Lucas-Gruber/orvyn/releases/tag/v0.6.0) before deployment. Version numbers are not a production-readiness claim. Do not create tags or publish releases without explicit authorization. The version command never commits, tags, pushes or publishes anything.
+Server CI and release automation are configured. The current release source is **0.6.1**; see [the changelog](CHANGELOG.md) for database defaults and publication fixes. The `v0.6.1` tag publishes matching server images and the Helm chart only after its release workflow succeeds. A source version or pushed tag alone does not establish artifact availability; check the [completed release](https://github.com/Lucas-Gruber/orvyn/releases/tag/v0.6.1) before deployment. Version numbers are not a production-readiness claim. Do not create tags or publish releases without explicit authorization. The version command never commits, tags, pushes or publishes anything.
 
 ## Checks on pushes and pull requests
 

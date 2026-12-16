@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+- Editors can choose a shared default for each database under **… → Default view**.
+  Select **Board** to open in Kanban. The default becomes the first tab.
+- CI uses the Chromium libraries on GitHub's Ubuntu runners. Helm publication
+  rechecks the immutable tag before retrying a missing GHCR manifest.
+- Includes the toolbar changes from 0.6.0, whose chart publication failed.
+  Upgrade all four images and the chart together. No new migration is required.
+
 ## 0.6.0
 
 - Use **View layout** to show, hide and reorder fields in the current saved view.
