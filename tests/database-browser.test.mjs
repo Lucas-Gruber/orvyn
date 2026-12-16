@@ -4,7 +4,11 @@ import { mkdir } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { chromium, expect } from "./browser-tools.mjs";
 import { base } from "./helpers.mjs";
-import { chooseSpace, openPageFromSidebar } from "./ui-helpers.mjs";
+import {
+  openNewProperty,
+  chooseSpace,
+  openPageFromSidebar,
+} from "./ui-helpers.mjs";
 test("Chromium: five database views, live Kanban drag, record documents and saved filters", async () => {
   const browser = await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -104,6 +108,40 @@ test("Chromium: five database views, live Kanban drag, record documents and save
         .getByRole("combobox", { name: "Status", exact: true })
         .locator("option:checked"),
     ).toHaveText("In progress", { timeout: 3000 });
+    // Distinguish the saved board layout from database-wide schema changes.
+    await expect(page.getByText("Add a property", { exact: true })).toHaveCount(
+      0,
+    );
+    await page
+      .getByRole("button", { name: "View layout", exact: true })
+      .click();
+    const layout = page.getByRole("dialog", {
+      name: "View layout",
+      exact: true,
+    });
+    await expect(layout).toContainText("this view only");
+    await expect(layout.getByLabel("Show Status in view")).toBeDisabled();
+    await layout.getByRole("button", { name: "Cancel" }).click();
+    await page
+      .getByRole("button", { name: "Database properties", exact: true })
+      .click();
+    const manager = page.getByRole("dialog", {
+      name: "Database properties",
+      exact: true,
+    });
+    await expect(manager).toContainText("all views of " + database);
+    await expect(
+      manager.getByRole("button", { name: "New property", exact: true }),
+    ).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await expect(manager).not.toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const name of ["View layout", "Database properties", "New record"]) {
+      await expect(
+        page.getByRole("button", { name, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+    }
+    await page.setViewportSize({ width: 1440, height: 980 });
     for (const type of ["List", "Gallery"]) {
       await page.getByRole("tab", { name: type, exact: true }).click();
       await expect(
@@ -131,9 +169,7 @@ test("Chromium: five database views, live Kanban drag, record documents and save
     await page
       .getByRole("button", { name: "Back to database", exact: true })
       .click();
-    await page
-      .getByRole("button", { name: "Add a property", exact: true })
-      .click();
+    await openNewProperty(page);
     await page.getByLabel("Property name", { exact: true }).fill("Estimate");
     await page
       .getByLabel("Property type", { exact: true })

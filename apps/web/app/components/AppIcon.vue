@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Eye,
   Inbox,
   Info,
   Image,
@@ -91,6 +92,7 @@ const icons: Record<string, any> = {
   diagram: Workflow,
   grip: GripVertical,
   info: Info,
+  eye: Eye,
   inbox: Inbox,
   image: Image,
   comments: MessageSquare,

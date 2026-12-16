@@ -2,7 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { request, sessionCookie, Pool, base } from "./helpers.mjs";
-import { chooseSpace, openPageFromSidebar } from "./ui-helpers.mjs";
+import {
+  openNewProperty,
+  chooseSpace,
+  openPageFromSidebar,
+} from "./ui-helpers.mjs";
 test("Person fields validate membership, retain historical IDs and filter/export without granting access", async () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   const account = async () => {
@@ -249,7 +253,7 @@ test("Chromium: people property creation, multi-assignment, membership filtering
     await page.goto(base);
     await chooseSpace(page, space.name);
     await openPageFromSidebar(page, database.title);
-    await page.getByText("Add a property", { exact: true }).click();
+    await openNewProperty(page);
     await page.getByLabel("Property name", { exact: true }).fill("Assignees");
     await page
       .getByLabel("Property type", { exact: true })

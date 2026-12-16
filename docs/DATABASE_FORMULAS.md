@@ -1,6 +1,6 @@
 # Database formulas
 
-Formula properties compute read-only numbers, text or booleans from the current record. Create them with Add a property → Formula; click a formula column heading to edit its name/expression. The editor checks types, offers property insertion and retains an expression when the server rejects it. Schema-version conflicts require reopening the editor; stale edits never overwrite another schema change.
+Formula properties compute read-only numbers, text or booleans from the current record. Create them with **Database properties → New property → Formula**; click a formula column heading to edit its name/expression. The editor checks types, offers property insertion and retains an expression when the server rejects it. Schema-version conflicts require reopening the editor; stale edits never overwrite another schema change.
 
 Use double-quoted strings and `prop("Property name")`, for example:
 

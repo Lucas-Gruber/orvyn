@@ -1,3 +1,4 @@
+import { openNewProperty } from "./ui-helpers.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -539,7 +540,7 @@ test("Chromium: build/edit rollups, update a related record live, reload and kee
       errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${base}/?page=${f.source.id}`);
-    await page.getByText("Add a property", { exact: true }).click();
+    await openNewProperty(page);
     await page.getByLabel("Property name", { exact: true }).fill("Total hours");
     await page
       .getByLabel("Property type", { exact: true })

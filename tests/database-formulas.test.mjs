@@ -1,3 +1,4 @@
+import { openNewProperty } from "./ui-helpers.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -537,7 +538,7 @@ test("Chromium: create and edit a formula, recalculate inputs, save numeric filt
       errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`${base}/?page=${f.database.id}`);
-    await page.getByText("Add a property", { exact: true }).click();
+    await openNewProperty(page);
     await page.getByLabel("Property name", { exact: true }).fill("Estimate");
     await page
       .getByLabel("Property type", { exact: true })

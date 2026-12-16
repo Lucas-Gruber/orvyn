@@ -356,10 +356,10 @@ test("Chromium: arrange/hide view properties, drag headers, preserve failed cell
       .poll(names)
       .toEqual(["Name", "Status", "Date", "Notes", "Effort"]);
     await page
-      .getByRole("button", { name: "View properties", exact: true })
+      .getByRole("button", { name: "View layout", exact: true })
       .click();
     const layout = page.getByRole("dialog", {
-      name: "View properties",
+      name: "View layout",
       exact: true,
     });
     await expect(
@@ -439,7 +439,7 @@ test("Chromium: arrange/hide view properties, drag headers, preserve failed cell
     });
     await expect(recovery.getByRole("alert")).toBeVisible();
     await page
-      .getByRole("button", { name: "View properties", exact: true })
+      .getByRole("button", { name: "View layout", exact: true })
       .click();
     await layout.getByLabel("Show Notes in view", { exact: true }).uncheck();
     await layout
@@ -467,7 +467,7 @@ test("Chromium: arrange/hide view properties, drag headers, preserve failed cell
       .toBe("Keep this local thought");
     // A concurrent edit requires an explicit reload rather than replacing newer filters.
     await page
-      .getByRole("button", { name: "View properties", exact: true })
+      .getByRole("button", { name: "View layout", exact: true })
       .click();
     await layout.getByLabel("Show Date in view", { exact: true }).check();
     const latest = (await f.get()).views.find((item) => item.type === "Table");

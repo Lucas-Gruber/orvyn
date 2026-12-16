@@ -653,15 +653,12 @@ test("Chromium: manage property names/options, confirm deletion, restore saved v
     assert.equal((await f.remove(estimate)).response.status, 200);
     await expect(
       recovery.getByText(
-        "A property in this draft was deleted. Restore it in Properties to save its changes.",
+        "A property in this draft was deleted. Restore it in Database properties to save its changes.",
         { exact: true },
       ),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Database options", exact: true })
-      .click();
-    await page
-      .getByRole("menuitem", { name: "Properties", exact: true })
+      .getByRole("button", { name: "Database properties", exact: true })
       .click();
     await manager
       .getByRole("navigation", { name: "Properties", exact: true })

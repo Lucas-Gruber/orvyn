@@ -26,3 +26,13 @@ export async function databaseAction(page, name) {
 export async function showAttachments(page) {
   await page.locator("summary").filter({ hasText: "Attachments" }).click();
 }
+
+export async function openNewProperty(page) {
+  await page
+    .getByRole("button", { name: "Database properties", exact: true })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Database properties", exact: true })
+    .getByRole("button", { name: "New property", exact: true })
+    .click();
+}

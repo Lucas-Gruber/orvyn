@@ -1,3 +1,4 @@
+import { openNewProperty } from "./ui-helpers.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -770,9 +771,7 @@ test("Chromium: configure two-way properties, edit either side live, retain inde
     const target = await session(f.targetOwner);
     await page.goto(base + pageLink(f.source.id));
     await target.goto(base + pageLink(f.target.id));
-    await page
-      .getByRole("button", { name: "Add a property", exact: true })
-      .click();
+    await openNewProperty(page);
     const builder = page.getByRole("dialog", {
       name: "New property",
       exact: true,
@@ -888,9 +887,7 @@ test("Chromium: configure two-way properties, edit either side live, retain inde
     ).toBeVisible();
     const readTarget = await session(f.writer);
     await readTarget.goto(base + pageLink(f.source.id));
-    await readTarget
-      .getByRole("button", { name: "Add a property", exact: true })
-      .click();
+    await openNewProperty(readTarget);
     const readonlyBuilder = readTarget.getByRole("dialog", {
       name: "New property",
       exact: true,

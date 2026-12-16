@@ -215,10 +215,11 @@ async function save() {
 defineExpose({ open });
 </script>
 <template>
-  <UiDialog :open="visible" title="View properties" @close="close">
+  <UiDialog :open="visible" title="View layout" @close="close">
     <form class="view-layout-form" @submit.prevent="save">
       <p class="view-layout-description">
-        Choose what appears in this view. Drag properties to arrange them.
+        Show, hide or reorder properties in this view only. Hiding a property
+        keeps its data.
       </p>
       <p v-if="loading" role="status">Loading properties…</p>
       <div v-if="error" class="view-layout-error" role="alert">
@@ -229,7 +230,7 @@ defineExpose({ open });
       </div>
       <template v-if="view && !loading">
         <div class="view-layout-context">
-          <AppIcon name="table" :size="15" /><span>{{ view.name }}</span
+          <AppIcon name="eye" :size="15" /><span>{{ view.name }}</span
           ><span>{{ shown.length }} of {{ order.length }} shown</span>
         </div>
         <div

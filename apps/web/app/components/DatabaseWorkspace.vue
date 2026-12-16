@@ -1325,12 +1325,21 @@ onBeforeUnmount(() => {
           ><button
             v-if="canEdit"
             class="ghost"
-            aria-label="View properties"
+            title="Show, hide and reorder properties in this view"
+            aria-haspopup="dialog"
             :disabled="columnBusy"
             @click="viewLayout?.open(viewId)"
           >
-            <AppIcon name="settings" :size="15" /><span
-              >Properties</span
+            <AppIcon name="eye" :size="15" /><span>View layout</span></button
+          ><button
+            v-if="canEdit"
+            class="ghost database-properties"
+            title="Create and edit properties across all views"
+            aria-haspopup="dialog"
+            @click="propertyManager?.open()"
+          >
+            <AppIcon name="database" :size="15" /><span
+              >Database properties</span
             ></button
           ><button
             class="icon-button"
@@ -1344,12 +1353,6 @@ onBeforeUnmount(() => {
               :class="{ spinner: loading }"
             /></button
           ><UiMenu label="Database options"
-            ><button
-              v-if="canEdit"
-              role="menuitem"
-              @click="propertyManager?.open()"
-            >
-              <AppIcon name="settings" :size="16" />Properties</button
             ><button
               v-if="canEdit"
               role="menuitem"
@@ -1913,13 +1916,6 @@ onBeforeUnmount(() => {
           Next records</button
         ><span v-if="loading" role="status">Loading records…</span>
       </div>
-      <button
-        v-if="canEdit"
-        class="ghost add-property"
-        @click="showPropertyCreate = true"
-      >
-        <AppIcon name="plus" :size="15" />Add a property
-      </button>
       <UiDialog
         :open="showPropertyCreate && canEdit"
         title="New property"
@@ -1930,6 +1926,11 @@ onBeforeUnmount(() => {
           @submit.prevent="addProperty"
         >
           <p v-if="error" class="error" role="alert">{{ error }}</p>
+          <p class="hint">
+            This adds a field to every record in
+            <strong>{{ metadata.title }}</strong>. Each view controls whether it
+            appears.
+          </p>
           <label :for="'property-name-' + domId">Property name</label
           ><input
             :id="'property-name-' + domId"
@@ -2178,7 +2179,7 @@ onBeforeUnmount(() => {
               {{ property.name }}
             </option>
           </select>
-          <fieldset>
+          <fieldset v-if="newView">
             <legend>Visible properties · empty selection means all</legend>
             <label
               v-for="property in metadata.properties.filter(
@@ -2778,6 +2779,17 @@ small {
   padding: 4px 6px;
   color: var(--muted);
 }
+.database-tools > .database-properties {
+  position: relative;
+  margin-left: 8px;
+}
+.database-properties::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  height: 16px;
+  border-left: 1px solid var(--line);
+}
 .database-tools > .primary {
   font-size: 13px;
   min-height: 30px;
@@ -3069,7 +3081,7 @@ small {
   min-height: 25px;
   margin-top: 9px;
 }
-@container (max-width: 700px) {
+@container (max-width: 1100px) {
   .database-controls {
     flex-wrap: wrap;
     gap: 0;
@@ -3141,6 +3153,34 @@ small {
     display: none;
   }
 }
+@container (max-width: 620px) {
+  .database-tools {
+    column-gap: 3px;
+  }
+  .database-tools .database-search {
+    flex-basis: calc(100% - 220px);
+    max-width: none;
+    margin-top: 0;
+  }
+  .database-tools > .database-properties {
+    margin: 0 auto 0 0;
+  }
+  .database-properties::before {
+    display: none;
+  }
+  .database-tools > .ghost,
+  .database-tools > .primary {
+    font-size: 12px;
+    min-height: 34px;
+    padding-inline: 5px;
+  }
+}
+@container (max-width: 330px) {
+  .database-tools > .database-properties .app-icon,
+  .database-tools > .primary .app-icon {
+    display: none;
+  }
+}
 </style>
 
 <style scoped>
@@ -3173,12 +3213,6 @@ small {
 .database-table tr:hover .record-row-actions,
 .database-table tr:focus-within .record-row-actions {
   opacity: 1;
-}
-.add-property {
-  margin-top: 5px;
-  font-size: 0.78rem;
-  color: var(--muted);
-  min-height: 32px;
 }
 .record-template-picker {
   padding: 12px 14px;

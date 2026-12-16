@@ -1,3 +1,4 @@
+import { openNewProperty } from "./ui-helpers.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -677,9 +678,7 @@ test("Chromium: create a relation property, select/open related records, refresh
     await expect(
       owner.getByRole("button", { name: task.title, exact: true }),
     ).toBeVisible();
-    await owner
-      .getByRole("button", { name: "Add a property", exact: true })
-      .click();
+    await openNewProperty(owner);
     const builder = owner.getByRole("dialog", {
       name: "New property",
       exact: true,

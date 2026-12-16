@@ -291,6 +291,20 @@ defineExpose({ open });
     class="property-manager"
     @close="close"
   >
+    <div v-if="metadata" class="property-scope">
+      <p>
+        Changes apply to all views of <strong>{{ metadata.title }}</strong>. Use
+        View layout to hide a property in one view.
+      </p>
+      <button
+        type="button"
+        class="primary"
+        :disabled="saving || loading"
+        @click="create"
+      >
+        <AppIcon name="plus" :size="15" />New property
+      </button>
+    </div>
     <p v-if="loading" role="status" class="hint">Loading properties…</p>
     <p v-if="error" class="property-error" role="alert">{{ error }}</p>
     <button
@@ -316,14 +330,6 @@ defineExpose({ open });
           <AppIcon :name="propertyIcon(property)" :size="15" /><span>{{
             property.name
           }}</span>
-        </button>
-        <button
-          type="button"
-          class="add-property-action"
-          :disabled="saving"
-          @click="create"
-        >
-          <AppIcon name="plus" :size="15" />New property
         </button>
         <template v-if="deleted.length"
           ><span>Deleted properties</span
@@ -633,9 +639,25 @@ defineExpose({ open });
 .property-navigation > button[aria-current] {
   background: var(--surface-hover);
 }
-.property-navigation .add-property-action {
+.property-scope {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.property-scope p {
+  margin: 0;
+  flex: 1 1 270px;
+  font-size: 13px;
+  line-height: 1.55;
   color: var(--muted);
-  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.property-scope strong {
+  color: var(--text);
 }
 .property-details {
   min-width: 0;

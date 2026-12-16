@@ -37,8 +37,8 @@ const emit = defineEmits<{
       "
       class="missing-draft-property"
     >
-      A property in this draft was deleted. Restore it in Properties to save its
-      changes.
+      A property in this draft was deleted. Restore it in Database properties to
+      save its changes.
     </p>
     <div
       v-for="property in properties.filter((p) =>

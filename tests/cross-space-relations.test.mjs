@@ -1,3 +1,4 @@
+import { openNewProperty } from "./ui-helpers.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -666,9 +667,7 @@ test("Chromium: choose a related database across spaces, link records, update li
       field.getByRole("link", { name: f.project.title, exact: true }),
     ).toBeVisible();
     await expect(table.locator("td.property-rollup")).toHaveText("7");
-    await page
-      .getByRole("button", { name: "Add a property", exact: true })
-      .click();
+    await openNewProperty(page);
     const builder = page.getByRole("dialog", {
       name: "New property",
       exact: true,
